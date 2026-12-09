@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="250" viewBox="0 0 580 250">
+<defs><clipPath id="c"><rect width="580" height="250" rx="22"/></clipPath>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1c1c1c"/></pattern></defs>
+<g clip-path="url(#c)" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="580" height="250" fill="#0a0a0a"/>
+  <rect width="580" height="250" fill="url(#dots)"/>
+  <g transform="translate(300,0)"><circle cx="108.6" cy="44.8" r="1.2" fill="#fff" opacity="0.15"><animate attributeName="opacity" values="0.15;0.92;0.15" dur="4.1s" begin="4.3s" repeatCount="indefinite"/></circle>
+<circle cx="114.2" cy="49.1" r="0.8" fill="#fff" opacity="0.12"><animate attributeName="opacity" values="0.12;0.92;0.12" dur="2.8s" begin="1.5s" repeatCount="indefinite"/></circle>
+<circle cx="166.4" cy="3.4" r="1.2" fill="#fff" opacity="0.25"><animate attributeName="opacity" values="0.25;0.66;0.25" dur="5.9s" begin="3.3s" repeatCount="indefinite"/></circle>
+<circle cx="3.6" cy="42.3" r="0.6" fill="#fff" opacity="0.25"><animate attributeName="opacity" values="0.25;0.91;0.25" dur="2.6s" begin="4.4s" repeatCount="indefinite"/></circle>
+<circle cx="78.3" cy="47.3" r="0.8" fill="#fff" opacity="0.22"><animate attributeName="opacity" values="0.22;0.86;0.22" dur="4.3s" begin="3.2s" repeatCount="indefinite"/></circle>
+<circle cx="109.8" cy="22.3" r="1.5" fill="#fff" opacity="0.28"><animate attributeName="opacity" values="0.28;0.73;0.28" dur="6.0s" begin="4.2s" repeatCount="indefinite"/></circle>
+<circle cx="55.1" cy="23.1" r="0.6" fill="#fff" opacity="0.13"><animate attributeName="opacity" values="0.13;0.72;0.13" dur="4.5s" begin="0.5s" repeatCount="indefinite"/></circle>
+<circle cx="16.0" cy="1.4" r="0.6" fill="#fff" opacity="0.11"><animate attributeName="opacity" values="0.11;0.75;0.11" dur="3.2s" begin="4.6s" repeatCount="indefinite"/></circle>
+<circle cx="170.1" cy="33.6" r="1.5" fill="#fff" opacity="0.17"><animate attributeName="opacity" values="0.17;0.63;0.17" dur="4.7s" begin="3.9s" repeatCount="indefinite"/></circle>
+<circle cx="79.8" cy="77.1" r="0.6" fill="#fff" opacity="0.10"><animate attributeName="opacity" values="0.10;0.79;0.10" dur="3.0s" begin="3.5s" repeatCount="indefinite"/></circle>
+<circle cx="116.8" cy="54.6" r="0.8" fill="#fff" opacity="0.28"><animate attributeName="opacity" values="0.28;0.65;0.28" dur="4.1s" begin="1.0s" repeatCount="indefinite"/></circle>
+<circle cx="154.5" cy="9.3" r="1.2" fill="#fff" opacity="0.32"><animate attributeName="opacity" values="0.32;0.99;0.32" dur="6.0s" begin="0.0s" repeatCount="indefinite"/></circle></g>
+  <text x="32" y="56" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#f5f5f5">NoBars</text>
+  <text x="32" y="86" font-size="15" fill="#e5e5e5">Calls and chat with zero signal</text>
+  <text x="32" y="124" font-size="15" fill="#a3a3a3">iPhones find each other over Bluetooth and pass messages</text><text x="32" y="148" font-size="15" fill="#a3a3a3">hop by hop through a mesh. Voice, video, chat and live</text><text x="32" y="172" font-size="15" fill="#a3a3a3">location, no network needed.</text>
+  <rect x="32" y="200" width="63" height="26" rx="13" fill="#141414" stroke="#262626"/><text x="64" y="217" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#d4d4d4" text-anchor="middle">Swift</text><rect x="103.0" y="200" width="79" height="26" rx="13" fill="#141414" stroke="#262626"/><text x="143" y="217" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#d4d4d4" text-anchor="middle">SwiftUI</text><rect x="190.39999999999998" y="200" width="96" height="26" rx="13" fill="#141414" stroke="#262626"/><text x="238" y="217" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#d4d4d4" text-anchor="middle">Multipeer</text>
+  <g transform="translate(528,34)" stroke="#a3a3a3" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M2,16 L16,2"/><path d="M6,2 L16,2 L16,12"/></g>
+  <rect x="0.5" y="0.5" width="579" height="249" rx="22" fill="none" stroke="#262626"/>
+</g>
+</svg>
