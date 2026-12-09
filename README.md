@@ -79,11 +79,9 @@ Fixes and docs merged or in review at **OpenTelemetry**, **Apache** (Hudi, Gravi
 
 ### Wins
 
-| | |
-|:--|:--|
-| **Winner** | Smart India Hackathon 2025 &nbsp;<sub>68,000+ teams</sub> |
-| **1st place** | Google Codeclash 2.0 |
-| **2nd Runner-up** | ZS Campus Beats 2026, AI Builders |
+**Winner** &nbsp;·&nbsp; Smart India Hackathon 2025 &nbsp;<sub>68,000+ teams</sub><br>
+**1st place** &nbsp;·&nbsp; Google Codeclash 2.0<br>
+**2nd Runner-up** &nbsp;·&nbsp; ZS Campus Beats 2026, AI Builders
 
 <br>
 
