@@ -24,14 +24,7 @@
 
 <img src="assets/v2/title-oss.svg" width="100%" alt="Open source">
 
-<table>
-<tr>
-<td align="center" width="25%"><a href="https://github.com/open-telemetry"><img src="https://github.com/open-telemetry.png?size=120" width="48" alt=""><br><sub><b>OpenTelemetry</b></sub></a></td>
-<td align="center" width="25%"><a href="https://github.com/apache"><img src="https://github.com/apache.png?size=120" width="48" alt=""><br><sub><b>Apache</b></sub></a></td>
-<td align="center" width="25%"><a href="https://github.com/chaoss"><img src="https://github.com/chaoss.png?size=120" width="48" alt=""><br><sub><b>CHAOSS</b></sub></a></td>
-<td align="center" width="25%"><a href="https://github.com/pymc-devs"><img src="https://github.com/pymc-devs.png?size=120" width="48" alt=""><br><sub><b>PyMC</b></sub></a></td>
-</tr>
-</table>
+<img src="assets/v2/oss.svg" width="100%" alt="Open source: OpenTelemetry (Go SDK, Contrib, eBPF), Apache (Hudi, Gravitino, Pony Mail), CHAOSS (GrimoireLab), PyMC (BART)">
 
 <br>
 
