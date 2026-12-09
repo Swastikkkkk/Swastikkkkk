@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="580" height="250" viewBox="0 0 580 250">
-<defs><clipPath id="c"><rect width="580" height="250" rx="22"/></clipPath>
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="290" viewBox="0 0 580 290">
+<defs><clipPath id="c"><rect width="580" height="290" rx="22"/></clipPath>
 <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1c1c1c"/></pattern></defs>
 <g clip-path="url(#c)" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif">
-  <rect width="580" height="250" fill="#0a0a0a"/>
-  <rect width="580" height="250" fill="url(#dots)"/>
+  <rect width="580" height="290" fill="#0a0a0a"/>
+  <rect width="580" height="290" fill="url(#dots)"/>
   <g transform="translate(300,0)"><circle cx="62.2" cy="54.8" r="0.8" fill="#fff" opacity="0.32"><animate attributeName="opacity" values="0.32;0.86;0.32" dur="4.8s" begin="3.3s" repeatCount="indefinite"/></circle>
 <circle cx="45.0" cy="5.7" r="0.8" fill="#fff" opacity="0.13"><animate attributeName="opacity" values="0.13;0.87;0.13" dur="5.1s" begin="0.1s" repeatCount="indefinite"/></circle>
 <circle cx="239.5" cy="79.4" r="0.8" fill="#fff" opacity="0.32"><animate attributeName="opacity" values="0.32;0.70;0.32" dur="2.8s" begin="4.0s" repeatCount="indefinite"/></circle>
@@ -16,11 +16,11 @@
 <circle cx="223.9" cy="3.5" r="0.8" fill="#fff" opacity="0.21"><animate attributeName="opacity" values="0.21;0.70;0.21" dur="4.2s" begin="3.5s" repeatCount="indefinite"/></circle>
 <circle cx="176.0" cy="58.9" r="1.0" fill="#fff" opacity="0.15"><animate attributeName="opacity" values="0.15;0.94;0.15" dur="5.6s" begin="4.0s" repeatCount="indefinite"/></circle>
 <circle cx="89.9" cy="57.3" r="0.8" fill="#fff" opacity="0.16"><animate attributeName="opacity" values="0.16;0.80;0.16" dur="5.7s" begin="3.5s" repeatCount="indefinite"/></circle></g>
-  <text x="32" y="56" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#f5f5f5">PrepNinja</text>
-  <text x="32" y="86" font-size="15" fill="#e5e5e5">Interview practice with an AI interviewer</text>
-  <text x="32" y="124" font-size="15" fill="#a3a3a3">Asks questions built from your resume, adapts as you</text><text x="32" y="148" font-size="15" fill="#a3a3a3">answer, and scores how you did so you know what to work</text><text x="32" y="172" font-size="15" fill="#a3a3a3">on.</text>
-  <rect x="32" y="200" width="145" height="26" rx="13" fill="#141414" stroke="#262626"/><text x="104" y="217" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#d4d4d4" text-anchor="middle">NVIDIA Nemotron</text><rect x="185.0" y="200" width="55" height="26" rx="13" fill="#141414" stroke="#262626"/><text x="212" y="217" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#d4d4d4" text-anchor="middle">LLMs</text>
+  <text x="32" y="58" font-size="34" font-weight="700" letter-spacing="-0.6" fill="#f5f5f5">PrepNinja</text>
+  <text x="32" y="92" font-size="19" fill="#e5e5e5">Interview practice with an AI interviewer</text>
+  <text x="32" y="130" font-size="19" fill="#a3a3a3">Asks questions built from your resume, adapts</text><text x="32" y="157" font-size="19" fill="#a3a3a3">as you answer, and scores how you did so you</text><text x="32" y="184" font-size="19" fill="#a3a3a3">know what to work on.</text>
+  <rect x="32" y="236" width="170" height="30" rx="15" fill="#141414" stroke="#262626"/><text x="117" y="256" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#d4d4d4" text-anchor="middle">NVIDIA Nemotron</text><rect x="210.0" y="236" width="64" height="30" rx="15" fill="#141414" stroke="#262626"/><text x="242" y="256" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#d4d4d4" text-anchor="middle">LLMs</text>
   <g transform="translate(528,34)" stroke="#a3a3a3" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M2,16 L16,2"/><path d="M6,2 L16,2 L16,12"/></g>
-  <rect x="0.5" y="0.5" width="579" height="249" rx="22" fill="none" stroke="#262626"/>
+  <rect x="0.5" y="0.5" width="579" height="289" rx="22" fill="none" stroke="#262626"/>
 </g>
 </svg>
