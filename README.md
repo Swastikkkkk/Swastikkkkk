@@ -5,7 +5,7 @@
 <p>iOS, web and AI &nbsp;·&nbsp; Incoming SDE at <b>JPMorgan Chase</b> &nbsp;·&nbsp; CS at Manipal University Jaipur</p>
 
 <a href="https://swastikkkkk.github.io"><img src="https://img.shields.io/badge/Portfolio-111111?style=for-the-badge&logo=safari&logoColor=white" alt="Portfolio"></a>
-<a href="https://www.linkedin.com/in/swastik-dutt-150b61280/"><img src="https://img.shields.io/badge/LinkedIn-111111?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+<a href="https://www.linkedin.com/in/swastik-dutt-150b61280/"><img src="https://img.shields.io/badge/LinkedIn-111111?style=for-the-badge" alt="LinkedIn"></a>
 <a href="mailto:swastikdutt@gmail.com"><img src="https://img.shields.io/badge/Email-111111?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"></a>
 
 </div>
