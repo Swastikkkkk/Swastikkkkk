@@ -26,6 +26,18 @@
 
 <img src="assets/v2/oss.svg" width="100%" alt="Open source: OpenTelemetry (Go SDK, Contrib, eBPF), Apache (Hudi, Gravitino, Pony Mail), CHAOSS (GrimoireLab), PyMC (BART)">
 
+<p align="center"><b><a href="https://github.com/search?q=type%3Apr+author%3ASwastikkkkk+is%3Amerged+-user%3ASwastikkkkk&type=pullrequests">16 PRs merged</a></b> and <b><a href="https://github.com/search?q=type%3Apr+author%3ASwastikkkkk+is%3Aopen+-user%3ASwastikkkkk&type=pullrequests">12 in review</a></b> in other people's projects</p>
+
+| Project | Merged | In review |
+|---|---|---|
+| **Apache** | hudi-rs: faster HFile filtering ([#1205](https://github.com/apache/hudi-rs/pull/1205)), filter validation ([#1194](https://github.com/apache/hudi-rs/pull/1194)), build fix ([#1206](https://github.com/apache/hudi-rs/pull/1206)) | Gravitino [#15665](https://github.com/apache/gravitino/pull/15665), pypubsub [#10](https://github.com/apache/infrastructure-pypubsub/pull/10), selfserve-portal [#60](https://github.com/apache/infrastructure-selfserve-portal/pull/60) |
+| **Sugar Labs** | D-Bus error handler ([#1146](https://github.com/sugarlabs/sugar/pull/1146)), terminal links ([#62](https://github.com/sugarlabs/terminal-activity/pull/62)) | GTK4 toolkit [#43](https://github.com/sugarlabs/sugar-toolkit-gtk4/pull/43), Browse [#142](https://github.com/sugarlabs/browse-activity/pull/142), Convert [#36](https://github.com/sugarlabs/convert/pull/36), AnalyzeJournal [#15](https://github.com/sugarlabs/AnalyzeJournal/pull/15), Paths [#11](https://github.com/sugarlabs/paths/pull/11) |
+| **OpenTelemetry** | Docs for Go SDK ([#9743](https://github.com/open-telemetry/opentelemetry-go/pull/9743)), Go Contrib ([#10527](https://github.com/open-telemetry/opentelemetry-go-contrib/pull/10527), [#10528](https://github.com/open-telemetry/opentelemetry-go-contrib/pull/10528)), eBPF ([#4469](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4469), [#4470](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4470), [#4471](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4471), [#4472](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4472), [#4473](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4473)) | |
+| **CHAOSS** | Type hints in SortingHat ([#1131](https://github.com/chaoss/grimoirelab-sortinghat/pull/1131)) | Perceval [#927](https://github.com/chaoss/grimoirelab-perceval/pull/927) |
+| **HydraDB** | Tenant options in selfgraph ([#1703](https://github.com/hydra-db/selfgraph/pull/1703)) | |
+| **AOSSIE** | | DebateAI [#840](https://github.com/AOSSIE-Org/DebateAI/pull/840), ThruBox [#94](https://github.com/AOSSIE-Org/ThruBox-Client/pull/94) |
+| **PyMC** | | bartrs [#31](https://github.com/pymc-devs/bartrs/pull/31) |
+
 <br>
 
 <img src="assets/v2/title-wins.svg" width="100%" alt="Wins">
