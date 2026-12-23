@@ -1,0 +1,191 @@
+[
+ {
+  "repo": "hydra-db/selfgraph",
+  "n": 1703,
+  "title": "Add tenant and sub_tenant options to HydraDBStore",
+  "url": "https://github.com/hydra-db/selfgraph/pull/1703",
+  "state": "merged"
+ },
+ {
+  "repo": "sugarlabs/sugar",
+  "n": 1146,
+  "title": "Fix ConnectionWatcher's D-Bus error handler signature",
+  "url": "https://github.com/sugarlabs/sugar/pull/1146",
+  "state": "merged"
+ },
+ {
+  "repo": "sugarlabs/terminal-activity",
+  "n": 62,
+  "title": "Fix opening a link from the terminal",
+  "url": "https://github.com/sugarlabs/terminal-activity/pull/62",
+  "state": "merged"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1206,
+  "title": "build(core): build hudi-core at the default recursion limit",
+  "url": "https://github.com/apache/hudi-rs/pull/1206",
+  "state": "merged"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1205,
+  "title": "perf(core): filter HFile records by key in place in decode_window",
+  "url": "https://github.com/apache/hudi-rs/pull/1205",
+  "state": "merged"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1194,
+  "title": "fix(core): reject single-value filters without exactly one value",
+  "url": "https://github.com/apache/hudi-rs/pull/1194",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-go-contrib",
+  "n": 10528,
+  "title": "[chore] docs: add READMEs for instrumentation, detector and exporter modules",
+  "url": "https://github.com/open-telemetry/opentelemetry-go-contrib/pull/10528",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-go-contrib",
+  "n": 10527,
+  "title": "[chore] docs: add READMEs for bridges, processors and propagators modules",
+  "url": "https://github.com/open-telemetry/opentelemetry-go-contrib/pull/10527",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-go",
+  "n": 9743,
+  "title": "[chore] sdk/resource: document detector order and the attributes options add",
+  "url": "https://github.com/open-telemetry/opentelemetry-go/pull/9743",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-ebpf-instrumentation",
+  "n": 4473,
+  "title": "docs: document RegexpAttr construction, unset state and text parsing",
+  "url": "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4473",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-ebpf-instrumentation",
+  "n": 4472,
+  "title": "docs: document GlobAttr construction, unset state and text parsing",
+  "url": "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4472",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-ebpf-instrumentation",
+  "n": 4471,
+  "title": "docs: use the right pprof query parameters in the profiling guide",
+  "url": "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4471",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-ebpf-instrumentation",
+  "n": 4470,
+  "title": "docs: close the JSON code block in the VS Code guide",
+  "url": "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4470",
+  "state": "merged"
+ },
+ {
+  "repo": "open-telemetry/opentelemetry-ebpf-instrumentation",
+  "n": 4469,
+  "title": "docs: fix Kafka parser source links",
+  "url": "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4469",
+  "state": "merged"
+ },
+ {
+  "repo": "chaoss/grimoirelab-sortinghat",
+  "n": 1131,
+  "title": "[sortinghat] Add type hints to errors, utils and client modules",
+  "url": "https://github.com/chaoss/grimoirelab-sortinghat/pull/1131",
+  "state": "merged"
+ },
+ {
+  "repo": "chaoss/grimoirelab-perceval",
+  "n": 927,
+  "title": "[perceval] Add type hints to the core modules",
+  "url": "https://github.com/chaoss/grimoirelab-perceval/pull/927",
+  "state": "merged"
+ },
+ {
+  "repo": "sugarlabs/AnalyzeJournal",
+  "n": 15,
+  "title": "Fix editing chart values on Python 3.12",
+  "url": "https://github.com/sugarlabs/AnalyzeJournal/pull/15",
+  "state": "open"
+ },
+ {
+  "repo": "sugarlabs/convert",
+  "n": 36,
+  "title": "Fix conversion and saving on Python 3.12",
+  "url": "https://github.com/sugarlabs/convert/pull/36",
+  "state": "open"
+ },
+ {
+  "repo": "sugarlabs/paths",
+  "n": 11,
+  "title": "Fix shared games and robot turns crashing with NameError",
+  "url": "https://github.com/sugarlabs/paths/pull/11",
+  "state": "open"
+ },
+ {
+  "repo": "sugarlabs/browse-activity",
+  "n": 142,
+  "title": "Import GLib for the school server cookie",
+  "url": "https://github.com/sugarlabs/browse-activity/pull/142",
+  "state": "open"
+ },
+ {
+  "repo": "sugarlabs/sugar-toolkit-gtk4",
+  "n": 43,
+  "title": "speech: fix say_selected_text crashing with NameError",
+  "url": "https://github.com/sugarlabs/sugar-toolkit-gtk4/pull/43",
+  "state": "open"
+ },
+ {
+  "repo": "apache/infrastructure-pypubsub",
+  "n": 10,
+  "title": "Fix X-Fetch-Since backlog requests disconnecting the subscriber",
+  "url": "https://github.com/apache/infrastructure-pypubsub/pull/10",
+  "state": "open"
+ },
+ {
+  "repo": "AOSSIE-Org/DebateAI",
+  "n": 840,
+  "title": "fix(frontend): send signed-out users from matchmaking to /auth",
+  "url": "https://github.com/AOSSIE-Org/DebateAI/pull/840",
+  "state": "open"
+ },
+ {
+  "repo": "apache/infrastructure-selfserve-portal",
+  "n": 60,
+  "title": "Keep the port in the OAuth redirect URL",
+  "url": "https://github.com/apache/infrastructure-selfserve-portal/pull/60",
+  "state": "open"
+ },
+ {
+  "repo": "apache/gravitino",
+  "n": 15665,
+  "title": "[#15661] fix(web-v2): open the policy in Data Compliance from a policy chip",
+  "url": "https://github.com/apache/gravitino/pull/15665",
+  "state": "open"
+ },
+ {
+  "repo": "AOSSIE-Org/ThruBox-Client",
+  "n": 94,
+  "title": "fix(client): clamp negative Retry-After to 0",
+  "url": "https://github.com/AOSSIE-Org/ThruBox-Client/pull/94",
+  "state": "open"
+ },
+ {
+  "repo": "pymc-devs/bartrs",
+  "n": 31,
+  "title": "Tidy linear response leaf fitting and fix the constant-x intercept",
+  "url": "https://github.com/pymc-devs/bartrs/pull/31",
+  "state": "open"
+ }
+]

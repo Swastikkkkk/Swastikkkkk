@@ -1,350 +1,364 @@
-"""Builds the profile README art. Run: python3 build.py
+"""Builds the profile README art and the pull request lists.
 
-Writes assets/*-{dark,light}.svg. Every SVG is self-contained (images are
-embedded) so it renders through GitHub's image proxy, and animates with CSS
-and SMIL only. Backgrounds are transparent so each piece sits on GitHub's own
-page colour in both themes.
+  python3 build.py        everything (needs Pillow)
+  python3 build.py prs    refresh PR data, the open source panel and the README lists (stdlib only)
 
-One visual system: SF type, one neutral palette, hairlines for lists, a single
-card style for the two hero blocks, sentence-case labels.
+Every SVG is self-contained: fonts and screenshots are embedded so they survive
+GitHub's image proxy. Motion is CSS only and stops under prefers-reduced-motion.
 """
-import base64, io, math, os, textwrap
-from PIL import Image
+import base64, io, json, math, random, re, sys, urllib.parse, urllib.request
+from html import escape as esc
 
-OUT = 'assets'
-os.makedirs(OUT, exist_ok=True)
-FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Helvetica,Arial,sans-serif"
-MONO = "'SF Mono',ui-monospace,Menlo,Consolas,monospace"
-EASE = 'cubic-bezier(.22,.8,.24,1)'
-W = 1000
-
-THEME = {
-    'dark': dict(text='#f5f5f7', sub='#a1a1a6', faint='#6e6e73', line='rgba(255,255,255,.10)',
-                 card='rgba(255,255,255,.025)', chip='rgba(255,255,255,.045)', bar='rgba(255,255,255,.12)',
-                 chrome='#1c1c1e', fill='#f5f5f7', shot='#000'),
-    'light': dict(text='#1d1d1f', sub='#515154', faint='#86868b', line='rgba(0,0,0,.10)',
-                  card='rgba(0,0,0,.018)', chip='rgba(0,0,0,.035)', bar='rgba(0,0,0,.10)',
-                  chrome='#f2f2f4', fill='#1d1d1f', shot='#fff'),
-}
-
-FEATURED = [
-    dict(key='sketchracer', url='sketchracer.com', stat='25', statl='F1 circuits at real scale, plus any track you draw',
-         name='SketchRacer', desc='Open-world driving in the browser. Draw any track and race it, or drive real F1 circuits at full scale.',
-         stack=['Three.js', 'Cloudflare', 'Vercel']),
-    dict(key='prepninja', url='prepninja-tawny.vercel.app', stat='5', statl='scoring axes on every video answer, plus live coding',
-         name='PrepNinja', desc='Proctored AI mock interviews, coding rounds with a sandboxed runner, and an ATS resume check.',
-         stack=['React', 'Node', 'Nemotron', 'Judge0']),
-    dict(key='chatsnitch', url='chatsnitch.vercel.app', stat='1', statl='permission, no network access, nothing leaves the browser',
-         name='ChatSnitch', desc='Shows which of your extensions can read your ChatGPT, Claude and Gemini chats.',
-         stack=['Manifest V3', 'JavaScript']),
-    dict(key='jalnetra', url='d1oi8xa605dsj6.cloudfront.net', stat='681', statl='river points checked every 3 hours across India',
-         name='JalNetra', desc='Flood early warning on 681 rivers. Predicts which villages flood and calls the village head in Hindi.',
-         stack=['AWS Lambda', 'Bedrock', 'RDS']),
-]
-
-MORE = [
-    dict(slug='lerno', name='ExplAInr', kind='Google Codeclash winner', desc='Type a concept, get an animated Manim explainer'),
-    dict(slug='district-mesh', name='NoBars', kind='iOS', desc='Chat, location, SOS and calls with no internet'),
-    dict(slug='disasterar', name='DisasterAR', kind='iOS, ARKit', desc='Offline indoor evacuation in AR, routed around hazards'),
-]
-
-TIMELINE = [
-    ('Next', 'JPMorgan Chase', 'Software Engineer', 'Joining full time after graduation'),
-    ('2026', 'JPMorgan Chase', 'iOS Payments intern', 'UIKit to SwiftUI and MVVM in the Chase app'),
-    ('2025', 'KPMG', 'Academic intern', 'Ministry dashboards, 40% less manual reporting'),
-    ('2024', 'NetNivaran', 'Web development intern', 'Mobile-first rebuild, 60% faster loads'),
-]
+USER = 'Swastikkkkk'
+SKIP = ['DevanshPaliwal/Customer_Service_GenAI']   # not an open source contribution
+FONT = open('src/font.css').read()
+BG, LINE, TEXT, SUB, DIM = '#0b0c0f', '#26282e', '#f5f5f7', '#a9abb3', '#858892'
 
 
-def esc(s):
-    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+def svg(w, h, label, body, css=''):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">'
+            f'<style>{FONT}text{{font-family:P,sans-serif;fill:{TEXT}}}.s{{fill:{SUB}}}.d{{fill:{DIM}}}{css}'
+            f'@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>{body}</svg>\n')
 
 
-def img_uri(key, w, h, q=74):
-    im = Image.open(f'src/{key}.jpg').convert('RGB')
-    r = max(w / im.width, h / im.height)
-    im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
-    l, t = (im.width - w) // 2, (im.height - h) // 2
-    im = im.crop((l, t, l + w, t + h))
-    b = io.BytesIO(); im.save(b, 'JPEG', quality=q, optimize=True, progressive=True)
+def panel(w, h, inner, pad=4, gap=8, r=18):
+    """Rounded panel with a little baked-in margin, so neighbours in the README get an even gutter."""
+    a = f'x="{pad + .5}" y=".5" width="{w - 2 * pad - 1}" height="{h - gap - 1}" rx="{r}"'
+    return (f'<clipPath id="p"><rect {a}/></clipPath><rect {a} fill="{BG}"/><g clip-path="url(#p)">{inner}</g>'
+            f'<rect {a} fill="none" stroke="{LINE}"/>')
+
+
+def t(x, y, s, size, weight=400, cls='', extra=''):
+    c = f' class="{cls}"' if cls else ''
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}"{c} {extra}>{esc(s)}</text>'
+
+
+def lines(x, y, rows, size, lead, cls='s'):
+    return ''.join(t(x, y + i * lead, r, size, 400, cls) for i, r in enumerate(rows))
+
+
+def jpg(path, w, q=80):
+    from PIL import Image
+    im = Image.open(path).convert('RGB')
+    im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=q, progressive=True)
     return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
-def wrap(text, width):
-    return textwrap.wrap(text, width)
+def save(name, s):
+    open(f'assets/{name}.svg', 'w').write(s)
 
 
-def d(sec):
-    return f'animation-delay:{sec:.2f}s'
+# ------------------------------------------------------------------ header: one swarm, three shapes
+def along(pts, n, closed=False):
+    if closed: pts = pts + [pts[0]]
+    seg = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
+    L, out = sum(seg), []
+    for i in range(n):
+        q = L * i / (n if closed else max(1, n - 1))
+        for (a, b), s in zip(zip(pts, pts[1:]), seg):
+            if q <= s + 1e-6: break
+            q -= s
+        k = min(1, q / s)
+        out.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+    return out
 
 
-def chips(x, y, items, t):
-    out, cx = [], x
-    for s in items:
-        w = len(s) * 7 + 24
-        out.append(f'<rect x="{cx:.0f}" y="{y}" width="{w:.0f}" height="26" rx="13" fill="{t["chip"]}" stroke="{t["line"]}"/>'
-                   f'<text x="{cx + w / 2:.0f}" y="{y + 17.5}" text-anchor="middle" class="ct">{esc(s)}</text>')
-        cx += w + 8
-    return ''.join(out)
+def rrect(w, h, r):
+    p = []
+    for cx, cy, a0 in ((w / 2 - r, -h / 2 + r, -90), (w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180)):
+        p += [(cx + r * math.cos(math.radians(a0 + k * 15)), cy + r * math.sin(math.radians(a0 + k * 15))) for k in range(7)]
+    return p
 
 
-def svg_open(w, h, label, t, css=''):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">'
-            f'<style>text{{font-family:{FONT};font-variant-numeric:tabular-nums}}'
-            f'.ct{{font-size:12px;font-weight:500;fill:{t["sub"]}}}'
-            f'.lb{{font-size:13px;font-weight:500;fill:{t["faint"]}}}'
-            f'.up{{animation:up 1s {EASE} both}}'
-            f'@keyframes up{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:none}}}}'
-            f'.bi{{animation:bi 1.1s {EASE} both}}'
-            f'@keyframes bi{{from{{opacity:0;filter:blur(10px);transform:translateY(6px)}}to{{opacity:1;filter:blur(0);transform:none}}}}'
-            f'.hl{{transform-box:fill-box;transform-origin:left;animation:hl 1.4s {EASE} both}}'
-            f'@keyframes hl{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}'
-            f'{css}</style>')
+def shapes():
+    phone = along(rrect(116, 224, 24), 84, True) + along([(-15, -94), (15, -94)], 8)
+    for r, n in ((18, 10), (36, 18), (54 * .84, 0)):
+        phone += [(r * math.cos(a), r * math.sin(a) + 6) for a in (2 * math.pi * k / n for k in range(n))] if n else []
+    phone += [(0, 6)] + along([(-20, 94), (20, 94)], 11) + along([(-32, 66), (32, 66)], 18)
+    code = []
+    for o in (0, 11):
+        code += along([(-58 - o, -58), (-116 - o, 0), (-58 - o, 58)], 25)
+        code += along([(58 + o, -58), (116 + o, 0), (58 + o, 58)], 25)
+        code += along([(24 + o - 6, -80), (-24 + o - 6, 80)], 25)
+    cols = [(-112, 3, 66), (-6, 4, 58), (104, 2, 66)]
+    node = [[(x, (i - (n - 1) / 2) * g) for i in range(n)] for x, n, g in cols]
+    net = [(x + 9 * math.cos(a), y + 9 * math.sin(a)) for c in node for x, y in c for a in (k * math.pi / 3 for k in range(6))]
+    links = [(a, b) for l, r in zip(node, node[1:]) for a in l for b in r]
+    rest, i = 150 - len(net), 0
+    for j, (a, b) in enumerate(links):
+        n = rest // len(links) + (j < rest % len(links))
+        net += [(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k) for k in ((q + 1) / (n + 1) for q in range(n))]
+    assert len(phone) == len(code) == len(net) == 150, (len(phone), len(code), len(net))
+    return phone, code, net
 
 
-def card_bg(w, h, t, r=22):
-    return f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{r}" fill="{t["card"]}" stroke="{t["line"]}"/>'
+def swarm(cx, cy, scale, T=18):
+    rnd = random.Random(7)
+    S = shapes()
+    css, body = f'.w{{animation:{T}s cubic-bezier(.6,0,.3,1) infinite}}', ''
+    order = []
+    for s in S:                                   # pair dots by angle so the flock turns together
+        order.append(sorted(s, key=lambda p: (math.atan2(p[1], p[0]) + rnd.uniform(-.5, .5))))
+    for i in range(150):
+        P = [order[k][i] for k in range(3)]
+        lag = rnd.uniform(0, 3.2)
+        kf = ''
+        for k in range(3):
+            a, b = P[k], P[(k + 1) % 3]
+            f = 100 * k / 3
+            ang = rnd.uniform(0, 2 * math.pi); far = rnd.uniform(10, 74)
+            mx, my = (a[0] + b[0]) / 2 + far * math.cos(ang), (a[1] + b[1]) / 2 + far * math.sin(ang) * .8
+            pos = lambda p: f'transform:translate({p[0] * scale:.1f}px,{p[1] * scale:.1f}px)'
+            kf += ('0%,' if k == 0 else f'{f:.1f}%,') + f'{f + 21 + lag:.1f}%{{{pos(a)}}}{f + 27.5 + lag / 2:.1f}%{{{pos((mx, my))}}}'
+        kf += f'100%{{{pos(P[0])}}}'
+        css += f'@keyframes w{i}{{{kf}}}'
+        r = rnd.choice((1.5, 1.8, 1.8, 2.2)) * (scale ** .5)
+        body += f'<circle class="w" r="{r:.1f}" style="{pos(P[0])};animation-name:w{i}"/>'
+    # the word for the current shape
+    for k, _ in enumerate(S):
+        css += (f'.n{k}{{animation:n{k} {T}s linear infinite;opacity:{int(k == 0)}}}@keyframes n{k}{{'
+                + (f'0%,23%{{opacity:1}}26%,97%{{opacity:0}}100%{{opacity:1}}' if k == 0 else
+                   f'0%,{k * 33.3 - 3:.1f}%{{opacity:0}}{k * 33.3:.1f}%,{k * 33.3 + 23:.1f}%{{opacity:1}}{k * 33.3 + 26:.1f}%,100%{{opacity:0}}') + '}')
+    return css, f'<g transform="translate({cx} {cy})" fill="#fff">{body}</g>'
 
 
-# ---------------------------------------------------------------- header
-def header(mode):
-    t = THEME[mode]
-    H = 196
-    LH, SLOT = 74, 40
-    css = (f'.name{{font-size:66px;font-weight:700;letter-spacing:-2.6px;fill:{t["text"]}}}'
-           f'.s1{{font-size:21px;font-weight:500;letter-spacing:-.3px;fill:{t["text"]}}}'
-           f'.s2{{font-size:21px;font-weight:500;letter-spacing:-.3px;fill:{t["faint"]}}}'
-           f'.num{{font-size:66px;font-weight:700;letter-spacing:-2px;fill:{t["text"]}}}'
-           f'.nl{{font-size:16px;font-weight:500;fill:{t["sub"]}}}')
-    keys, body = [], ''
-    body += f'<text class="name bi" x="-3" y="80">Swastik Dutt</text>'
-    body += f'<text class="s1 bi" style="{d(.18)}" x="0" y="128">Incoming SDE at JPMorgan Chase.</text>'
-    body += f'<text class="s2 bi" style="{d(.3)}" x="0" y="158">Interned on its iOS Payments team. Final-year CS at Manipal University Jaipur.</text>'
-    # "13+" odometer, right aligned
-    glyphs = ['1', '3', '+']
-    x0 = W - SLOT * len(glyphs)
-    for i, ch in enumerate(glyphs):
-        cx = x0 + i * SLOT + SLOT / 2
-        if ch.isdigit():
-            target = 10 + int(ch)
-            keys.append(f'@keyframes o{i}{{from{{transform:translateY(0)}}to{{transform:translateY(-{target * LH}px)}}}}')
-            body += f'<clipPath id="o{i}c"><rect x="{cx - SLOT / 2}" y="12" width="{SLOT}" height="{LH}"/></clipPath>'
-            body += f'<g clip-path="url(#o{i}c)"><g style="animation:o{i} {1.7 + i * .2:.2f}s {EASE} .35s both">'
-            for k in range(20):
-                body += f'<text class="num" x="{cx}" y="{80 + k * LH}" text-anchor="middle">{k % 10}</text>'
-            body += '</g></g>'
-        else:
-            body += f'<text class="num bi" style="{d(.9)}" x="{cx}" y="80" text-anchor="middle">{ch}</text>'
-    body += f'<text class="nl bi" style="{d(.5)}" x="{W}" y="126" text-anchor="end">hackathon wins</text>'
-    body += f'<rect class="hl" style="{d(.4)}" x="0" y="{H - 1}" width="{W}" height="1" fill="{t["line"]}"/>'
-    s = svg_open(W, H, 'Swastik Dutt. Incoming SDE at JPMorgan Chase. 13+ hackathon wins.', t, css + ''.join(keys))
-    return s + body + '</svg>\n'
+def stars(w, h, n, seed=3):
+    rnd = random.Random(seed)
+    return ''.join(f'<circle cx="{rnd.uniform(0, w):.0f}" cy="{rnd.uniform(0, h):.0f}" r="{rnd.choice((.5, .6, .9))}" fill="#fff" opacity="{rnd.uniform(.12, .45):.2f}"/>' for _ in range(n))
 
 
-# ---------------------------------------------------------------- showreel
-def showreel(mode):
-    t = THEME[mode]
-    H = 500
-    fx, fy, fw = 420, 40, 540          # browser frame
-    BAR = 32
-    sh = round(fw * 10 / 16)           # 16:10 screenshot
-    fh = BAR + sh
-    n = len(FEATURED)
-    slot = 4.5
-    T = slot * n
-    p = 100 / n
-    css = (f'.it{{opacity:0;animation:it {T}s {EASE} infinite}}'
-           f'@keyframes it{{0%{{opacity:0;transform:translateY(12px)}}{p*.1:.2f}%{{opacity:1;transform:none}}'
-           f'{p*.88:.2f}%{{opacity:1;transform:none}}{p*.98:.2f}%{{opacity:0;transform:translateY(-6px)}}100%{{opacity:0}}}}'
-           f'.sw{{opacity:0;animation:sw {T}s linear infinite}}'
-           f'@keyframes sw{{0%{{opacity:0}}{p*.06:.2f}%{{opacity:1}}{p*.94:.2f}%{{opacity:1}}{p:.2f}%{{opacity:0}}100%{{opacity:0}}}}'
-           f'.shot{{opacity:0;transform-box:fill-box;transform-origin:center;animation:shot {T}s linear infinite}}'
-           f'@keyframes shot{{0%{{opacity:0;transform:scale(1.06)}}{p*.12:.2f}%{{opacity:1}}'
-           f'{p*.9:.2f}%{{opacity:1}}{p*1.02:.2f}%{{opacity:0;transform:scale(1)}}100%{{opacity:0;transform:scale(1)}}}}'
-           f'.bar{{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:bar {T}s linear infinite}}'
-           f'@keyframes bar{{0%{{transform:scaleX(0)}}{p:.2f}%{{transform:scaleX(1)}}{p+.01:.2f}%{{transform:scaleX(0)}}100%{{transform:scaleX(0)}}}}'
-           f'.tab{{font-size:13px;font-weight:500;fill:{t["faint"]};animation:tab {T}s linear infinite}}'
-           f'@keyframes tab{{0%,{p:.2f}%{{fill:{t["text"]}}}{p+.01:.2f}%,100%{{fill:{t["faint"]}}}}}'
-           f'.n{{font-size:44px;font-weight:700;letter-spacing:-1.6px;fill:{t["text"]}}}'
-           f'.d{{font-size:16px;fill:{t["sub"]}}}'
-           f'.big{{font-size:46px;font-weight:700;letter-spacing:-1.6px;fill:{t["text"]}}}'
-           f'.bl{{font-size:13.5px;fill:{t["sub"]}}}'
-           f'.url{{font-size:12px;fill:{t["faint"]}}}')
-    s = svg_open(W, H, 'Selected work: ' + ', '.join(f['name'] for f in FEATURED), t, css)
-    s += card_bg(W, H, t)
-    # browser frame
-    s += f'<defs><clipPath id="fr"><rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="12"/></clipPath></defs>'
-    s += f'<g clip-path="url(#fr)"><rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" fill="{t["shot"]}"/>'
-    for i, f in enumerate(FEATURED):
-        s += (f'<image class="shot" style="{d(i * slot)}" x="{fx}" y="{fy + BAR}" width="{fw}" height="{sh}" '
-              f'preserveAspectRatio="xMidYMid slice" href="{img_uri(f["key"], fw * 2, sh * 2, 70)}"/>')
-    s += f'<rect x="{fx}" y="{fy}" width="{fw}" height="{BAR}" fill="{t["chrome"]}"/>'
-    s += f'<rect x="{fx}" y="{fy + BAR - 1}" width="{fw}" height="1" fill="{t["line"]}"/></g>'
-    for k in range(3):
-        s += f'<circle cx="{fx + 18 + k * 16}" cy="{fy + BAR / 2}" r="5" fill="{t["bar"]}"/>'
-    uw = 230
-    s += f'<rect x="{fx + fw / 2 - uw / 2}" y="{fy + 7}" width="{uw}" height="18" rx="6" fill="{t["chip"]}"/>'
-    for i, f in enumerate(FEATURED):
-        s += f'<text class="url sw" style="{d(i * slot)}" x="{fx + fw / 2}" y="{fy + 20}" text-anchor="middle">{esc(f["url"])}</text>'
-    s += f'<rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="12" fill="none" stroke="{t["line"]}"/>'
-    # left column
-    s += f'<text class="lb" x="40" y="{fy + 24}">Selected work</text>'
-    for i, f in enumerate(FEATURED):
-        b = i * slot
-        s += f'<text class="n it" style="{d(b)}" x="38" y="{fy + 104}">{esc(f["name"])}</text>'
-        g = f'<g class="it" style="{d(b + .08)}">'
-        for j, ln in enumerate(wrap(f['desc'], 38)[:3]):
-            g += f'<text class="d" x="40" y="{fy + 144 + j * 24}">{esc(ln)}</text>'
-        s += g + '</g>'
-        g = f'<g class="it" style="{d(b + .16)}"><text class="big" x="38" y="{fy + 272}">{esc(f["stat"])}</text>'
-        bx = 40 + len(f['stat']) * 28 + 14
-        for j, ln in enumerate(wrap(f['statl'], 30)[:2]):
-            g += f'<text class="bl" x="{bx}" y="{fy + 248 + j * 19}">{esc(ln)}</text>'
-        s += g + '</g>'
-        s += f'<g class="it" style="{d(b + .24)}">{chips(40, fy + fh - 26, f["stack"], t)}</g>'
-    # tabs
-    bw = (fw - (n - 1) * 12) / n
-    by = fy + fh + 30
-    for i, f in enumerate(FEATURED):
-        x = fx + i * (bw + 12)
-        s += f'<rect x="{x:.1f}" y="{by}" width="{bw:.1f}" height="2" rx="1" fill="{t["bar"]}"/>'
-        s += f'<rect class="bar" style="{d(i * slot)}" x="{x:.1f}" y="{by}" width="{bw:.1f}" height="2" rx="1" fill="{t["fill"]}"/>'
-        s += f'<text class="tab" style="{d(i * slot)}" x="{x:.1f}" y="{by + 26}">{esc(f["name"])}</text>'
-        s += f'<text class="lb sw" style="{d(i * slot)}" x="40" y="{by + 26}">0{i + 1} of 0{n}</text>'
-    return s + '</svg>\n'
+def header(w):
+    big = w > 500
+    h = 368 if big else 520
+    cx, cy, sc = (624, 166, 1.06) if big else (w / 2, 370, .92)
+    css, dots = swarm(cx, cy, sc)
+    css += '.nm{letter-spacing:-.035em}'
+    words = ''.join(t(cx, cy + (166 if big else 128), s, 15, 500, f's n{k}', 'text-anchor="middle"') for k, s in enumerate(('iPhone apps', 'Web apps', 'AI agents')))
+    x = 44 if big else 28
+    if big:
+        txt = (t(x - 3, 142, 'Swastik', 74, 600, 'nm') + t(x - 3, 214, 'Dutt', 74, 600, 'nm')
+               + t(x, 262, 'Incoming SDE at JPMorgan Chase', 18, 500) + t(x, 289, 'Final-year CS, Manipal University Jaipur', 16, 400, 's'))
+    else:
+        txt = (t(x - 2, 82, 'Swastik', 60, 600, 'nm') + t(x - 2, 141, 'Dutt', 60, 600, 'nm')
+               + t(x, 178, 'Incoming SDE at JPMorgan Chase', 17, 500) + t(x, 203, 'Final-year CS, Manipal University Jaipur', 15, 400, 's'))
+    return svg(w, h, 'Swastik Dutt. Incoming SDE at JPMorgan Chase. I build iPhone apps, web apps and AI agents.',
+               panel(w, h, stars(w, h, 90 if big else 70) + txt + dots + words), css)
 
 
-# ---------------------------------------------------------------- list rows (linked one by one)
-ROW = 64
+# ------------------------------------------------------------------ NoBars, the lead project
+def nobars(w):
+    big = w > 500
+    h = 408 if big else 560
+    top = 0 if big else 176
+    pw = 168 if big else 150
+    ph = pw * 869 / 400
+    cx = 578 if big else w / 2
+    body = ''
+    dx = 138 if big else 112
+    for k, off, y in (('home', -dx, 84), ('map', dx, 84), ('chat', 0, 36)):
+        x = cx + off - pw / 2
+        yy = y + top
+        body += (f'<clipPath id="c{k}"><rect x="{x}" y="{yy}" width="{pw}" height="{ph:.0f}" rx="24"/></clipPath>'
+                 f'<rect x="{x - 5}" y="{yy - 5}" width="{pw + 10}" height="{ph + 10:.0f}" rx="29" fill="#000" stroke="#3a3c44"/>'
+                 f'<image clip-path="url(#c{k})" x="{x}" y="{yy}" width="{pw}" height="{ph:.0f}" href="{jpg(f"src/nobars-{k}.jpg", 340)}"/>')
+    x = 44 if big else 28
+    y = 90 if big else 66
+    body += t(x - 1, y, 'NoBars', 44 if big else 36, 600, 'nm')
+    body += lines(x, y + 38, ['Calls and chat with', 'zero signal'] if big else ['Calls and chat with zero signal'], 20 if big else 18, 27, '')
+    y += 104 if big else 68
+    body += lines(x, y, ['Phones link over Bluetooth and', 'Wi-Fi, then pass each message', 'along up to 10 hops. iPhone and', 'Android, encrypted, no server.'] if big else
+                  ['Phones pass each message along, up to', '10 hops. iPhone and Android, no server.'], 16 if big else 15, 25 if big else 22)
+    if big: body += lines(x, y + 142, ['Built for the Zomato x', 'Eternal Hackathon'], 14, 20, 'd')
+    return svg(w, h, 'NoBars: calls and chat with zero signal', panel(w, h, body), '.nm{letter-spacing:-.03em}')
 
 
-def row_css(t):
-    return (f'.rn{{font-size:18px;font-weight:600;letter-spacing:-.3px;fill:{t["text"]}}}'
-            f'.rk{{font-size:14.5px;fill:{t["sub"]}}}'
-            f'.rd{{font-size:14.5px;fill:{t["faint"]}}}'
-            f'.ra{{font-size:16px;fill:{t["faint"]}}}')
+# ------------------------------------------------------------------ project cards
+CW, CH, ART = 410, 366, 200
 
 
-def project_row(m, mode, i, label=None, last=False):
-    t = THEME[mode]
-    top = 44 if label else 0
-    H = top + ROW + (1 if last else 0)
-    s = svg_open(W, H, f'{m["name"]}: {m["desc"]}', t, row_css(t))
-    o = i * .1
-    if label:
-        s += f'<text class="lb up" x="0" y="20">{esc(label)}</text>'
-    s += f'<rect class="hl" style="{d(o)}" x="0" y="{top}" width="{W}" height="1" fill="{t["line"]}"/>'
-    g = f'<g class="up" style="{d(o + .1)}">'
-    g += f'<text class="rn" x="0" y="{top + 39}">{esc(m["name"])}</text>'
-    g += f'<text class="rk" x="200" y="{top + 39}">{esc(m["kind"])}</text>'
-    g += f'<text class="rd" x="440" y="{top + 39}">{esc(m["desc"])}</text>'
-    g += f'<text class="ra" x="{W}" y="{top + 39}" text-anchor="end">↗</text></g>'
-    s += g
-    if last:
-        s += f'<rect class="hl" style="{d(o + .1)}" x="0" y="{H - 1}" width="{W}" height="1" fill="{t["line"]}"/>'
-    return s + '</svg>\n'
+def card(name, title, desc, foot, art, css='', link=True):
+    b = f'<rect width="{CW}" height="{ART}" fill="#101115"/>{art}<rect y="{ART}" width="{CW}" height="1" fill="{LINE}"/>'
+    b += t(27, 244, title, 25, 600, 'nm') + lines(28, 273, desc, 15.5, 23) + t(28, 332, foot, 13.5, 400, 'd')
+    if link:
+        b += f'<path d="M366 243l13-13M368 230h11v11" fill="none" stroke="{SUB}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    save(name, svg(CW, CH, f'{title}: {" ".join(desc)}', panel(CW, CH, b), '.nm{letter-spacing:-.025em}' + css))
 
 
-def experience(mode):
-    t = THEME[mode]
-    top = 44
-    H = top + ROW * len(TIMELINE) + 1
-    css = row_css(t) + (f'.yr{{font-size:14.5px;font-weight:500;fill:{t["faint"]}}}'
-                        f'.now{{transform-box:fill-box;transform-origin:center;animation:now 2.4s ease-out 1.2s infinite;opacity:0}}'
-                        f'@keyframes now{{0%{{transform:scale(1);opacity:.5}}100%{{transform:scale(3);opacity:0}}}}')
-    s = svg_open(W, H, 'Experience: ' + '; '.join(f'{a} {b}, {c}' for a, b, c, _ in TIMELINE), t, css)
-    s += f'<text class="lb up" x="0" y="20">Experience</text>'
-    for i, (yr, co, ro, de) in enumerate(TIMELINE):
-        y = top + i * ROW
-        o = .1 + i * .1
-        s += f'<rect class="hl" style="{d(o)}" x="0" y="{y}" width="{W}" height="1" fill="{t["line"]}"/>'
-        g = f'<g class="up" style="{d(o + .1)}">'
-        if i == 0:
-            g += f'<circle class="now" cx="5" cy="{y + 34}" r="4" fill="{t["fill"]}"/><circle cx="5" cy="{y + 34}" r="4" fill="{t["fill"]}"/>'
-            g += f'<text class="yr" x="20" y="{y + 39}">{esc(yr)}</text>'
-        else:
-            g += f'<text class="yr" x="0" y="{y + 39}">{esc(yr)}</text>'
-        g += f'<text class="rn" x="100" y="{y + 39}">{esc(co)}</text>'
-        g += f'<text class="rk" x="340" y="{y + 39}">{esc(ro)}</text>'
-        g += f'<text class="rd" x="{W}" y="{y + 39}" text-anchor="end">{esc(de)}</text></g>'
-        s += g
-    s += f'<rect class="hl" style="{d(.6)}" x="0" y="{H - 1}" width="{W}" height="1" fill="{t["line"]}"/>'
-    return s + '</svg>\n'
+def lazarus():
+    """The real night: 23:42 to 06:03, 12 fixes merged, the sun comes up."""
+    A, T = '#ffb340', 14
+    css = (f'.sun,.pl,.k{{animation-delay:-7s!important}}.sun{{animation:sun {T}s linear infinite}}@keyframes sun{{0%{{transform:translateY(84px)}}70%,94%{{transform:none}}100%{{transform:translateY(84px)}}}}'
+           f'.pl{{animation:pl {T}s linear infinite}}@keyframes pl{{0%{{transform:scaleX(0)}}70%,100%{{transform:scaleX(1)}}}}'
+           f'.k{{animation:{T}s linear infinite}}')
+    x0, x1, y = 40, 370, 146
+    art = stars(CW, 140, 46, 9)
+    art += f'<clipPath id="hz"><rect width="{CW}" height="{y}"/></clipPath><g clip-path="url(#hz)"><g class="sun"><circle cx="{CW / 2}" cy="{y}" r="62" fill="{A}"/>'
+    art += t(CW / 2, 128, '12 merged', 17, 600, '', 'text-anchor="middle" style="fill:#1b1204"') + '</g></g>'
+    art += f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="2" fill="#34363d"/><rect class="pl" x="{x0}" y="{y}" width="{x1 - x0}" height="2" fill="{A}" style="transform-origin:{x0}px 0"/>'
+    for i in range(12):
+        f = (i + .8) / 12
+        p = f * 70
+        css += f'@keyframes k{i}{{0%,{p:.1f}%{{fill:#34363d}}{p + .6:.1f}%,96%{{fill:{A}}}100%{{fill:#34363d}}}}'
+        art += f'<circle class="k" cx="{x0 + (x1 - x0) * f:.0f}" cy="{y + 1}" r="4.5" fill="{A}" style="animation-name:k{i}"/>'
+    art += t(x0, 178, '23:42', 13.5, 500, 's') + t(x1, 178, '06:03', 13.5, 500, 's', 'text-anchor="end"')
+    card('lazarus', 'Lazarus', ['AI agents that fix abandoned code overnight.', 'Its longest run was 6 hours, unattended.'], 'Built with team 7mod3 for Night Shift, 2026', art, css)
 
 
-# ---------------------------------------------------------------- arcade: a lap of SketchRacer
-TRACK = ('M600,212 C568,160 584,78 660,66 C736,54 770,122 834,104 C898,86 958,98 958,160 '
-         'C958,222 900,246 822,238 C760,232 742,196 700,218 C660,240 622,250 600,212 Z')
+def xplainr():
+    """A circle unrolling into a sine wave, the way the app would explain it."""
+    cx, cy, R, x0, L, T = 92, 100, 48, 172, 204, 8
+    n, C, Y = 48, '#58c4dd', '#ffe066'
+    wave = lambda ph: 'M' + 'L'.join(f'{x0 + L * k / 60:.1f} {cy - R * math.sin(2 * math.pi * (ph - k / 60 * 1.25)):.1f}' for k in range(61))
+    pts = [(cx + R * math.cos(2 * math.pi * k / n), cy - R * math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
+    css = f'.a{{animation:{T}s linear infinite}}'
+    css += '@keyframes dt{' + ''.join(f'{100 * k / n:.1f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}' for k, (x, y) in enumerate(pts)) + '}'
+    css += '@keyframes tp{' + ''.join(f'{100 * k / n:.1f}%{{transform:translate({x0}px,{y:.1f}px)}}' for k, (x, y) in enumerate(pts)) + '}'
+    css += '@keyframes ra{to{transform:rotate(-360deg)}}'
+    P = L / 1.25                                     # one wavelength: slide the wave by exactly that
+    long = 'M' + 'L'.join(f'{x0 - P + (L + P) * k / 120:.1f} {cy + R * math.sin(2 * math.pi * ((L + P) * k / 120 - P) / P):.1f}' for k in range(121))
+    css += f'@keyframes wv{{to{{transform:translateX({P:.2f}px)}}}}'
+    art = f'<path d="M{cx - 64} {cy}H384M{cx} 36V164M{x0} 36V164" stroke="#3b3e47" fill="none"/>'
+    art += f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{C}" stroke-width="2.5"/>'
+    art += f'<clipPath id="wv"><rect x="{x0}" y="30" width="{L}" height="140"/></clipPath><g clip-path="url(#wv)"><path class="a" style="animation-name:wv" d="{long}" fill="none" stroke="{Y}" stroke-width="3"/></g>'
+    art += f'<line class="a" x1="{cx}" y1="{cy}" x2="{cx + R}" y2="{cy}" stroke="#fff" stroke-width="2" style="animation-name:ra;transform-origin:{cx}px {cy}px"/>'
+    art += f'<circle class="a" r="5" fill="#fff" style="transform:translate({cx + R}px,{cy}px);animation-name:dt"/><circle class="a" r="5" fill="{Y}" style="transform:translate({x0}px,{cy}px);animation-name:tp"/>'
+    card('xplainr', 'Xplainr', ['Type a concept, get a narrated animation', 'that explains it. Free, no API key.'], '1st place, Google Codeclash 2.0', art, css)
 
 
-def arcade(mode):
-    t = THEME[mode]
-    H = 290
-    LAP, START, LH = 6.0, 2.0, 40
-    css = (f'.trk{{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.8s {EASE} .1s forwards}}'
-           f'@keyframes draw{{to{{stroke-dashoffset:0}}}}'
-           f'.t{{font-size:38px;font-weight:700;letter-spacing:-1.4px;fill:{t["text"]}}}'
-           f'.d{{font-size:16px;fill:{t["sub"]}}}'
-           f'.clk{{font-family:{MONO};font-size:32px;font-weight:600;fill:{t["text"]}}}'
-           f'.cta{{font-size:14px;font-weight:600;fill:{t["text"]}}}')
-    cols = [('s', LAP, 6), ('t', 1.0, 10), ('h', .1, 10)]
-    for c, per, k in cols:
-        css += f'.r{c}{{animation:r{c} {per}s steps({k}) {START}s infinite}}@keyframes r{c}{{to{{transform:translateY(-{k * LH}px)}}}}'
-    css += f'.lp{{animation:lp {LAP * 3}s steps(3) {START}s infinite}}@keyframes lp{{to{{transform:translateY(-{3 * LH}px)}}}}'
-    s = svg_open(W, H, 'SketchRacer: draw a track and race it', t, css)
-    s += card_bg(W, H, t)
-    s += f'<text class="lb up" x="40" y="64">Play</text>'
-    s += f'<text class="t up" style="{d(.08)}" x="38" y="110">Draw a track. Race it.</text>'
-    g = f'<g class="up" style="{d(.16)}">'
-    for j, ln in enumerate(wrap('Freehand a loop in SketchRacer and it becomes a real track with checkpoints and lap timing.', 48)):
-        g += f'<text class="d" x="40" y="{142 + j * 23}">{esc(ln)}</text>'
-    s += g + '</g>'
-    cx, cy = 40, 238
-    s += f'<g class="up" style="{d(.28)}"><text class="lb" x="{cx}" y="{cy - 38}">Lap time</text>'
-    s += f'<text class="clk" x="{cx}" y="{cy}">0:0</text><text class="clk" x="{cx + 77}" y="{cy}">.</text>'
-    xs = {'s': cx + 58, 't': cx + 96, 'h': cx + 116}
-    for c, per, k in cols:
-        s += f'<clipPath id="q{c}"><rect x="{xs[c] - 1}" y="{cy - 30}" width="21" height="{LH}"/></clipPath>'
-        s += f'<g clip-path="url(#q{c})"><g class="r{c}">'
-        for v in range(k + 1):
-            s += f'<text class="clk" x="{xs[c]}" y="{cy + v * LH}">{v % k}</text>'
-        s += '</g></g>'
-    lx = cx + 190
-    s += f'<text class="lb" x="{lx}" y="{cy - 38}">Lap</text>'
-    s += f'<clipPath id="ql"><rect x="{lx - 1}" y="{cy - 30}" width="80" height="{LH}"/></clipPath><g clip-path="url(#ql)"><g class="lp">'
-    for v in range(4):
-        s += f'<text class="clk" x="{lx}" y="{cy + v * LH}">{v % 3 + 1}/3</text>'
-    s += '</g></g></g>'
-    s += f'<text class="cta up" style="{d(.36)}" x="{lx + 130}" y="{cy}">sketchracer.com ↗</text>'
-    # track: tarmac, centre line
-    s += f'<path class="trk" pathLength="1000" d="{TRACK}" fill="none" stroke="{t["bar"]}" stroke-width="24" stroke-linejoin="round"/>'
-    s += f'<path class="trk" pathLength="1000" d="{TRACK}" fill="none" stroke="{t["faint"]}" stroke-width="1.2" opacity=".6" style="{d(.25)}"/>'
-    vx, vy = -32, -52
-    L = math.hypot(vx, vy); px_, py_ = -vy / L * 12, vx / L * 12
-    seg = f'x1="{600 - px_:.1f}" y1="{212 - py_:.1f}" x2="{600 + px_:.1f}" y2="{212 + py_:.1f}"'
-    s += f'<line {seg} stroke="{t["shot"]}" stroke-width="5"/>'
-    s += f'<line {seg} stroke="{t["fill"]}" stroke-width="5" stroke-dasharray="3 3"/>'
-    s += (f'<path pathLength="1000" d="{TRACK}" fill="none" stroke="{t["fill"]}" stroke-width="3" stroke-linecap="round" '
-          f'stroke-dasharray="80 920" stroke-dashoffset="80" opacity="0">'
-          f'<set attributeName="opacity" to=".5" begin="{START}s"/>'
-          f'<animate attributeName="stroke-dashoffset" from="80" to="-920" dur="{LAP}s" begin="{START}s" repeatCount="indefinite"/></path>')
-    s += (f'<g opacity="0"><set attributeName="opacity" to="1" begin="{START}s"/>'
-          f'<animateMotion dur="{LAP}s" begin="{START}s" repeatCount="indefinite" rotate="auto" path="{TRACK}"/>'
-          f'<rect x="-9" y="-5" width="18" height="10" rx="3" fill="{t["fill"]}"/>'
-          f'<rect x="2" y="-3.5" width="4" height="7" rx="1" fill="{t["shot"]}" opacity=".7"/></g>')
-    return s + '</svg>\n'
+def prepninja():
+    """The five things every answer is scored on."""
+    cx, cy, R = 205, 108, 66
+    ax = ['Content', 'Fluency', 'Grammar', 'Stammering', 'Correctness']
+    pt = lambda i, r: (cx + R * r * math.sin(2 * math.pi * i / 5), cy - R * r * math.cos(2 * math.pi * i / 5))
+    poly = lambda v: ' '.join(f'{x:.1f},{y:.1f}' for x, y in (pt(i, r) for i, r in enumerate(v)))
+    path = lambda v: 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in (pt(i, r) for i, r in enumerate(v))) + 'Z'
+    V = [(.42, .55, .5, .3, .45), (.6, .5, .72, .55, .62), (.86, .78, .84, .74, .9)]
+    css = ('.r{animation:r 9s ease-in-out -4.8s infinite}@keyframes r{' + ''.join(f'{a}%,{b}%{{d:path("{path(v)}")}}' for v, a, b in zip(V, (0, 32, 64), (20, 52, 90)))
+           + f'100%{{d:path("{path(V[0])}")}}}}')
+    art = ''.join(f'<polygon points="{poly([r] * 5)}" fill="none" stroke="#33353d"/>' for r in (.33, .66, 1))
+    art += ''.join(f'<line x1="{cx}" y1="{cy}" x2="{pt(i, 1)[0]:.1f}" y2="{pt(i, 1)[1]:.1f}" stroke="#33353d"/>' for i in range(5))
+    art += f'<path class="r" d="{path(V[2])}" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>'
+    for i, s in enumerate(ax):
+        x, y = pt(i, 1.16)
+        an = ['middle', 'start', 'start', 'end', 'end'][i]
+        art += t(f'{x:.0f}', f'{y + (0 if i == 0 else 5):.0f}', s, 13.5, 500, 's', f'text-anchor="{an}"')
+    card('prepninja', 'PrepNinja', ['Mock interviews with an AI that scores', 'your video answers, plus coding rounds.'], 'Built for IIC 2.0', art, css)
 
 
-for f in os.listdir(OUT):
-    os.remove(f'{OUT}/{f}')
-for mode in ('dark', 'light'):
-    open(f'{OUT}/header-{mode}.svg', 'w').write(header(mode))
-    open(f'{OUT}/showreel-{mode}.svg', 'w').write(showreel(mode))
-    open(f'{OUT}/experience-{mode}.svg', 'w').write(experience(mode))
-    open(f'{OUT}/arcade-{mode}.svg', 'w').write(arcade(mode))
-    for i, m in enumerate(MORE):
-        open(f'{OUT}/{m["slug"]}-{mode}.svg', 'w').write(
-            project_row(m, mode, i, label='More projects' if i == 0 else None, last=i == len(MORE) - 1))
+def jalnetra():
+    css = ('.q{transform-box:fill-box;transform-origin:center;animation:q 2.8s ease-out infinite}@keyframes q{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3.2);opacity:0}}')
+    art = f'<image x="0" y="0" width="{CW}" height="{ART + 1}" preserveAspectRatio="xMidYMid slice" href="{jpg("src/jalnetra-map.jpg", 820, 78)}"/>'
+    card('jalnetra', 'JalNetra', ['Watches 681 river points across India and', 'warns villages in Hindi before a flood.'], 'Built for Environmental Hacks, WeMakeDevs x AWS', art, css)
 
-for fn in sorted(os.listdir(OUT)):
-    print(f'{fn:28} {os.path.getsize(f"{OUT}/{fn}") // 1024} KB')
+
+def chatsnitch():
+    W_ = 250
+    H_ = W_ * 1519 / 560
+    css = f'.p{{animation:p 16s ease-in-out infinite}}@keyframes p{{0%,18%{{transform:none}}58%,78%{{transform:translateY(-{H_ - 176:.0f}px)}}96%,100%{{transform:none}}}}'
+    x = (CW - W_) / 2
+    art = (f'<clipPath id="pp"><path d="M{x} {ART}V38a14 14 0 0 1 14-14h{W_ - 28}a14 14 0 0 1 14 14V{ART}Z"/></clipPath>'
+           f'<g clip-path="url(#pp)"><image class="p" x="{x}" y="24" width="{W_}" height="{H_:.0f}" href="{jpg("src/chatsnitch-popup.jpg", 500, 80)}"/></g>'
+           f'<path d="M{x} {ART}V38a14 14 0 0 1 14-14h{W_ - 28}a14 14 0 0 1 14 14V{ART}" fill="none" stroke="#3a3c44"/>')
+    card('chatsnitch', 'ChatSnitch', ['Shows which Chrome extensions can read', 'your ChatGPT, Claude and Gemini chats.'], 'One permission, no network access', art, css)
+
+
+def sketchracer():
+    D = 'M78 142C44 104 64 48 116 46C164 44 168 96 212 86C254 76 250 34 302 40C352 46 362 104 330 132C300 158 262 124 222 136C176 150 116 180 78 142Z'
+    css = ('.c{offset-path:path("' + D + '");animation:c 7s linear infinite}@keyframes c{to{offset-distance:100%}}')
+    art = f'<path d="{D}" fill="none" stroke="#2c2e35" stroke-width="22"/><path d="{D}" fill="none" stroke="#6a6d77" stroke-width="1.4" stroke-dasharray="7 8"/>'
+    for i, c in enumerate(('#ffffff', '#8b8e98', '#5d606a')):
+        art += f'<rect class="c" x="-8" y="{-9 + i % 2 * 9}" width="16" height="8" rx="3" fill="{c}" style="animation-delay:{-i * .28 - 1:.2f}s"/>'
+    card('sketchracer', 'SketchRacer', ['A racing game that runs in the browser.', 'Being rebuilt, back soon.'], 'Under construction', art, css, link=False)
+
+
+# ------------------------------------------------------------------ experience and wins
+def rows_card(name, label, title, rows):
+    h = 356
+    b = t(27, 50, title, 25, 600, 'nm')
+    for i, (a, c, d) in enumerate(rows):
+        y = 74 + i * 90
+        b += f'<rect x="28" y="{y}" width="354" height="1" fill="{LINE}"/>'
+        b += t(28, y + 31, a, 17, 600) + t(28, y + 54, c, 14.5, 400, 's') + t(28, y + 75, d, 14.5, 400, 's')
+    save(name, svg(CW, h, label, panel(CW, h, b), '.nm{letter-spacing:-.025em}'))
+
+
+# ------------------------------------------------------------------ open source
+def fetch():
+    out = []
+    for state in ('merged', 'open'):
+        q = f'type:pr author:{USER} is:{state} -user:{USER} ' + ' '.join(f'-repo:{r}' for r in SKIP)
+        req = urllib.request.Request('https://api.github.com/search/issues?per_page=100&q=' + urllib.parse.quote(q), headers={'User-Agent': USER})
+        d = json.load(urllib.request.urlopen(req, timeout=30))
+        if d.get('incomplete_results'): raise SystemExit('incomplete search results, keeping the old lists')
+        out += [dict(repo=i['repository_url'].split('/repos/')[1], n=i['number'], title=i['title'], url=i['html_url'], state=state) for i in d['items']]
+    if not out: raise SystemExit('no results, keeping the old lists')
+    json.dump(out, open('src/prs.json', 'w'), indent=1)
+
+
+ORGS = {'open-telemetry': 'OpenTelemetry', 'apache': 'Apache', 'sugarlabs': 'Sugar Labs', 'chaoss': 'CHAOSS', 'hydra-db': 'HydraDB', 'AOSSIE-Org': 'AOSSIE', 'pymc-devs': 'PyMC'}
+
+
+def oss(w, prs):
+    big = w > 500
+    by = {}
+    for p in prs:
+        o = p['repo'].split('/')[0]
+        by.setdefault(ORGS.get(o, o), []).append(p['state'])
+    rows = sorted(by.items(), key=lambda r: (-r[1].count('merged'), -len(r[1])))[:9]
+    m = sum(p['state'] == 'merged' for p in prs); o = len(prs) - m
+    x, rx, ry = (44, 330, 40) if big else (28, 28, 128)
+    step = 36
+    h = (ry + step * len(rows) + 40) if big else (ry + step * len(rows) + 28)
+    G = '#ffffff'
+    if big:
+        mid = (h - 8) / 2
+        b = t(x - 2, mid - 16, str(m), 76, 600, 'nm') + t(x + 2, mid + 12, 'pull requests merged', 16, 500)
+        b += t(x + 2, mid + 38, f'{o} more in review', 16, 400, 's')
+    else:
+        b = t(x - 1, 72, str(m), 56, 600, 'nm') + t(x + 14 + 34 * len(str(m)), 48, 'pull requests merged', 16, 500) + t(x + 14 + 34 * len(str(m)), 71, f'{o} more in review', 15, 400, 's')
+    lab, sq = (142, 20) if big else (128, 14)
+    for i, (name, st) in enumerate(rows):
+        y = ry + i * step
+        b += t(rx, y + 17, name, 16 if big else 15, 500)
+        for k, s in enumerate(sorted(st)[:12]):
+            xx = rx + lab + k * (sq + (7 if big else 5))
+            yy = y + 11.5 - sq / 2
+            b += (f'<rect x="{xx}" y="{yy}" width="{sq}" height="{sq}" rx="5" fill="{G}"/>' if s == 'merged' else
+                  f'<rect x="{xx + 1}" y="{yy + 1}" width="{sq - 2}" height="{sq - 2}" rx="4" fill="none" stroke="#6a6d77" stroke-width="1.6"/>')
+    return svg(w, h, f'{m} pull requests merged and {o} in review across ' + ', '.join(r[0] for r in rows), panel(w, h, b), '.nm{letter-spacing:-.04em}')
+
+
+def lists(prs):
+    md = open('README.md').read()
+    clean = lambda s: re.sub(r'([\[\]|<>*_`])', r'\\\1', re.sub(r'^(\[[^\]]*\]\s*)+', '', s))
+    for state in ('merged', 'open'):
+        ps = [p for p in prs if p['state'] == state]
+        repos = list(dict.fromkeys(p['repo'] for p in ps))
+        body = f"<summary><b>{'All ' + str(len(ps)) + ' merged' if state == 'merged' else 'All ' + str(len(ps)) + ' in review'}</b></summary>\n\n"
+        for r in repos:
+            body += f'**{r}**\n' + ''.join(f"- [#{p['n']}]({p['url']}) {clean(p['title'])}\n" for p in ps if p['repo'] == r) + '\n'
+        md = re.sub(f'(<!-- {state} -->\n).*?(<!-- /{state} -->)', lambda m: m[1] + body + m[2], md, flags=re.S)
+    open('README.md', 'w').write(md)
+
+
+def prs_part():
+    prs = json.load(open('src/prs.json'))
+    save('oss', oss(824, prs)); save('oss-sm', oss(410, prs)); lists(prs)
+
+
+if __name__ == '__main__':
+    if 'nofetch' not in sys.argv: fetch()
+    prs_part()
+    if 'prs' not in sys.argv:
+        save('header', header(824)); save('header-sm', header(410))
+        save('nobars', nobars(824)); save('nobars-sm', nobars(410))
+        lazarus(); xplainr(); prepninja(); jalnetra(); chatsnitch(); sketchracer()
+        rows_card('experience', 'Experience: JPMorgan Chase, KPMG, NetNivaran', 'Experience', [
+            ('JPMorgan Chase', 'iOS Payments intern, 2026. Back as SDE next.', 'Moved Chase app screens to SwiftUI.'),
+            ('KPMG', 'Academic intern, 2025', 'Cut manual ministry reporting by over 40%.'),
+            ('NetNivaran', 'Web development intern, 2024', 'Mobile-first redesign, 60% faster loads.')])
+        rows_card('wins', '13 hackathon wins, including Smart India Hackathon 2025, Google Codeclash 2.0 and ZS Campus Beats 2026', '13 hackathon wins', [
+            ('Smart India Hackathon 2025', 'Winner, out of 68,000+ teams', 'WaveWatch, civic hazard reporting.'),
+            ('Google Codeclash 2.0', '1st place, out of 1,000+ teams', 'Xplainr, at Google Gurugram.'),
+            ('ZS Campus Beats 2026', '2nd runner-up', 'AI Builders track.')])
