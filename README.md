@@ -69,7 +69,19 @@ Highlights:
 
 <details>
 <!-- open -->
-<summary><b>All 11 in review</b></summary>
+<summary><b>All 17 in review</b></summary>
+
+**chaoss/CollectOSS**
+- [#666](https://github.com/chaoss/CollectOSS/pull/666) Fix inverted conditional in collect\_pull\_requests
+
+**jenkinsci/artifactdeployer-plugin**
+- [#226](https://github.com/jenkinsci/artifactdeployer-plugin/pull/226) Warn about remote artifacts left when the build has no workspace (#203)
+- [#225](https://github.com/jenkinsci/artifactdeployer-plugin/pull/225) Link to deployed artifacts from the job page only when there are some (#208)
+- [#224](https://github.com/jenkinsci/artifactdeployer-plugin/pull/224) Check includes and excludes inside the Basedir field (#206)
+
+**apache/hudi-rs**
+- [#1448](https://github.com/apache/hudi-rs/pull/1448) fix(core): create a file group reader on a table with no commits
+- [#1447](https://github.com/apache/hudi-rs/pull/1447) fix(core): key copy-on-write merges by record key fields without meta fields
 
 **sugarlabs/AnalyzeJournal**
 - [#15](https://github.com/sugarlabs/AnalyzeJournal/pull/15) Fix editing chart values on Python 3.12

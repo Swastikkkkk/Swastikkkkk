@@ -112,6 +112,48 @@
   "state": "merged"
  },
  {
+  "repo": "chaoss/CollectOSS",
+  "n": 666,
+  "title": "Fix inverted conditional in collect_pull_requests",
+  "url": "https://github.com/chaoss/CollectOSS/pull/666",
+  "state": "open"
+ },
+ {
+  "repo": "jenkinsci/artifactdeployer-plugin",
+  "n": 226,
+  "title": "Warn about remote artifacts left when the build has no workspace (#203)",
+  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/226",
+  "state": "open"
+ },
+ {
+  "repo": "jenkinsci/artifactdeployer-plugin",
+  "n": 225,
+  "title": "Link to deployed artifacts from the job page only when there are some (#208)",
+  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/225",
+  "state": "open"
+ },
+ {
+  "repo": "jenkinsci/artifactdeployer-plugin",
+  "n": 224,
+  "title": "Check includes and excludes inside the Basedir field (#206)",
+  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/224",
+  "state": "open"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1448,
+  "title": "fix(core): create a file group reader on a table with no commits",
+  "url": "https://github.com/apache/hudi-rs/pull/1448",
+  "state": "open"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1447,
+  "title": "fix(core): key copy-on-write merges by record key fields without meta fields",
+  "url": "https://github.com/apache/hudi-rs/pull/1447",
+  "state": "open"
+ },
+ {
   "repo": "sugarlabs/AnalyzeJournal",
   "n": 15,
   "title": "Fix editing chart values on Python 3.12",
