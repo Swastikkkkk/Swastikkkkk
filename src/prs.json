@@ -1,5 +1,26 @@
 [
  {
+  "repo": "jenkinsci/artifactdeployer-plugin",
+  "n": 224,
+  "title": "Check includes and excludes inside the Basedir field (#206)",
+  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/224",
+  "state": "merged"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1448,
+  "title": "fix(core): create a file group reader on a table with no commits",
+  "url": "https://github.com/apache/hudi-rs/pull/1448",
+  "state": "merged"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1447,
+  "title": "fix(core): key copy-on-write merges by record key fields without meta fields",
+  "url": "https://github.com/apache/hudi-rs/pull/1447",
+  "state": "merged"
+ },
+ {
   "repo": "hydra-db/selfgraph",
   "n": 1703,
   "title": "Add tenant and sub_tenant options to HydraDBStore",
@@ -130,27 +151,6 @@
   "n": 225,
   "title": "Link to deployed artifacts from the job page only when there are some (#208)",
   "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/225",
-  "state": "open"
- },
- {
-  "repo": "jenkinsci/artifactdeployer-plugin",
-  "n": 224,
-  "title": "Check includes and excludes inside the Basedir field (#206)",
-  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/224",
-  "state": "open"
- },
- {
-  "repo": "apache/hudi-rs",
-  "n": 1448,
-  "title": "fix(core): create a file group reader on a table with no commits",
-  "url": "https://github.com/apache/hudi-rs/pull/1448",
-  "state": "open"
- },
- {
-  "repo": "apache/hudi-rs",
-  "n": 1447,
-  "title": "fix(core): key copy-on-write merges by record key fields without meta fields",
-  "url": "https://github.com/apache/hudi-rs/pull/1447",
   "state": "open"
  },
  {

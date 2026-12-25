@@ -28,7 +28,17 @@ Highlights:
 
 <details>
 <!-- merged -->
-<summary><b>All 16 merged</b></summary>
+<summary><b>All 19 merged</b></summary>
+
+**jenkinsci/artifactdeployer-plugin**
+- [#224](https://github.com/jenkinsci/artifactdeployer-plugin/pull/224) Check includes and excludes inside the Basedir field (#206)
+
+**apache/hudi-rs**
+- [#1448](https://github.com/apache/hudi-rs/pull/1448) fix(core): create a file group reader on a table with no commits
+- [#1447](https://github.com/apache/hudi-rs/pull/1447) fix(core): key copy-on-write merges by record key fields without meta fields
+- [#1206](https://github.com/apache/hudi-rs/pull/1206) build(core): build hudi-core at the default recursion limit
+- [#1205](https://github.com/apache/hudi-rs/pull/1205) perf(core): filter HFile records by key in place in decode\_window
+- [#1194](https://github.com/apache/hudi-rs/pull/1194) fix(core): reject single-value filters without exactly one value
 
 **hydra-db/selfgraph**
 - [#1703](https://github.com/hydra-db/selfgraph/pull/1703) Add tenant and sub\_tenant options to HydraDBStore
@@ -38,11 +48,6 @@ Highlights:
 
 **sugarlabs/terminal-activity**
 - [#62](https://github.com/sugarlabs/terminal-activity/pull/62) Fix opening a link from the terminal
-
-**apache/hudi-rs**
-- [#1206](https://github.com/apache/hudi-rs/pull/1206) build(core): build hudi-core at the default recursion limit
-- [#1205](https://github.com/apache/hudi-rs/pull/1205) perf(core): filter HFile records by key in place in decode\_window
-- [#1194](https://github.com/apache/hudi-rs/pull/1194) fix(core): reject single-value filters without exactly one value
 
 **open-telemetry/opentelemetry-go-contrib**
 - [#10528](https://github.com/open-telemetry/opentelemetry-go-contrib/pull/10528) docs: add READMEs for instrumentation, detector and exporter modules
@@ -69,7 +74,7 @@ Highlights:
 
 <details>
 <!-- open -->
-<summary><b>All 17 in review</b></summary>
+<summary><b>All 14 in review</b></summary>
 
 **chaoss/CollectOSS**
 - [#666](https://github.com/chaoss/CollectOSS/pull/666) Fix inverted conditional in collect\_pull\_requests
@@ -77,11 +82,6 @@ Highlights:
 **jenkinsci/artifactdeployer-plugin**
 - [#226](https://github.com/jenkinsci/artifactdeployer-plugin/pull/226) Warn about remote artifacts left when the build has no workspace (#203)
 - [#225](https://github.com/jenkinsci/artifactdeployer-plugin/pull/225) Link to deployed artifacts from the job page only when there are some (#208)
-- [#224](https://github.com/jenkinsci/artifactdeployer-plugin/pull/224) Check includes and excludes inside the Basedir field (#206)
-
-**apache/hudi-rs**
-- [#1448](https://github.com/apache/hudi-rs/pull/1448) fix(core): create a file group reader on a table with no commits
-- [#1447](https://github.com/apache/hudi-rs/pull/1447) fix(core): key copy-on-write merges by record key fields without meta fields
 
 **sugarlabs/AnalyzeJournal**
 - [#15](https://github.com/sugarlabs/AnalyzeJournal/pull/15) Fix editing chart values on Python 3.12
