@@ -28,9 +28,10 @@ Highlights:
 
 <details>
 <!-- merged -->
-<summary><b>All 19 merged</b></summary>
+<summary><b>All 20 merged</b></summary>
 
 **jenkinsci/artifactdeployer-plugin**
+- [#226](https://github.com/jenkinsci/artifactdeployer-plugin/pull/226) Warn about remote artifacts left when the build has no workspace (#203)
 - [#224](https://github.com/jenkinsci/artifactdeployer-plugin/pull/224) Check includes and excludes inside the Basedir field (#206)
 
 **apache/hudi-rs**
@@ -74,13 +75,12 @@ Highlights:
 
 <details>
 <!-- open -->
-<summary><b>All 14 in review</b></summary>
+<summary><b>All 13 in review</b></summary>
 
 **chaoss/CollectOSS**
 - [#666](https://github.com/chaoss/CollectOSS/pull/666) Fix inverted conditional in collect\_pull\_requests
 
 **jenkinsci/artifactdeployer-plugin**
-- [#226](https://github.com/jenkinsci/artifactdeployer-plugin/pull/226) Warn about remote artifacts left when the build has no workspace (#203)
 - [#225](https://github.com/jenkinsci/artifactdeployer-plugin/pull/225) Link to deployed artifacts from the job page only when there are some (#208)
 
 **sugarlabs/AnalyzeJournal**
