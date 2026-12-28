@@ -8,6 +8,13 @@
  },
  {
   "repo": "jenkinsci/artifactdeployer-plugin",
+  "n": 225,
+  "title": "Link to deployed artifacts from the job page only when there are some (#208)",
+  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/225",
+  "state": "merged"
+ },
+ {
+  "repo": "jenkinsci/artifactdeployer-plugin",
   "n": 224,
   "title": "Check includes and excludes inside the Basedir field (#206)",
   "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/224",
@@ -144,13 +151,6 @@
   "n": 666,
   "title": "Fix inverted conditional in collect_pull_requests",
   "url": "https://github.com/chaoss/CollectOSS/pull/666",
-  "state": "open"
- },
- {
-  "repo": "jenkinsci/artifactdeployer-plugin",
-  "n": 225,
-  "title": "Link to deployed artifacts from the job page only when there are some (#208)",
-  "url": "https://github.com/jenkinsci/artifactdeployer-plugin/pull/225",
   "state": "open"
  },
  {
