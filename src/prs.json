@@ -147,6 +147,20 @@
   "state": "merged"
  },
  {
+  "repo": "apache/hudi-rs",
+  "n": 1745,
+  "title": "fix(core): honor the custom delete marker in copy-on-write upserts",
+  "url": "https://github.com/apache/hudi-rs/pull/1745",
+  "state": "open"
+ },
+ {
+  "repo": "apache/hudi-rs",
+  "n": 1741,
+  "title": "fix(core): convert footer timestamp stats to the column's unit",
+  "url": "https://github.com/apache/hudi-rs/pull/1741",
+  "state": "open"
+ },
+ {
   "repo": "chaoss/CollectOSS",
   "n": 666,
   "title": "Fix inverted conditional in collect_pull_requests",

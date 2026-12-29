@@ -76,7 +76,11 @@ Highlights:
 
 <details>
 <!-- open -->
-<summary><b>All 12 in review</b></summary>
+<summary><b>All 14 in review</b></summary>
+
+**apache/hudi-rs**
+- [#1745](https://github.com/apache/hudi-rs/pull/1745) fix(core): honor the custom delete marker in copy-on-write upserts
+- [#1741](https://github.com/apache/hudi-rs/pull/1741) fix(core): convert footer timestamp stats to the column's unit
 
 **chaoss/CollectOSS**
 - [#666](https://github.com/chaoss/CollectOSS/pull/666) Fix inverted conditional in collect\_pull\_requests
