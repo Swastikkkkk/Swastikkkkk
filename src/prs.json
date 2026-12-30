@@ -1,5 +1,12 @@
 [
  {
+  "repo": "jenkinsci/jenkins-lint",
+  "n": 209,
+  "title": "fix: read input submitters from a Map, treat a null submitter as none, report Jenkins.instanceOrNull",
+  "url": "https://github.com/jenkinsci/jenkins-lint/pull/209",
+  "state": "merged"
+ },
+ {
   "repo": "jenkinsci/artifactdeployer-plugin",
   "n": 226,
   "title": "Warn about remote artifacts left when the build has no workspace (#203)",
@@ -145,6 +152,27 @@
   "title": "[perceval] Add type hints to the core modules",
   "url": "https://github.com/chaoss/grimoirelab-perceval/pull/927",
   "state": "merged"
+ },
+ {
+  "repo": "chaoss/grimoirelab-perceval",
+  "n": 931,
+  "title": "[backend] Add type hints to the backend module",
+  "url": "https://github.com/chaoss/grimoirelab-perceval/pull/931",
+  "state": "open"
+ },
+ {
+  "repo": "chaoss/grimoirelab-core",
+  "n": 233,
+  "title": "[consumers] Start child processes with 'spawn'",
+  "url": "https://github.com/chaoss/grimoirelab-core/pull/233",
+  "state": "open"
+ },
+ {
+  "repo": "precice/precice",
+  "n": 2646,
+  "title": "Parse configuration values independently of the system locale",
+  "url": "https://github.com/precice/precice/pull/2646",
+  "state": "open"
  },
  {
   "repo": "apache/hudi-rs",

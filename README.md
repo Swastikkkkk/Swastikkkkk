@@ -28,7 +28,10 @@ Highlights:
 
 <details>
 <!-- merged -->
-<summary><b>All 21 merged</b></summary>
+<summary><b>All 22 merged</b></summary>
+
+**jenkinsci/jenkins-lint**
+- [#209](https://github.com/jenkinsci/jenkins-lint/pull/209) fix: read input submitters from a Map, treat a null submitter as none, report Jenkins.instanceOrNull
 
 **jenkinsci/artifactdeployer-plugin**
 - [#226](https://github.com/jenkinsci/artifactdeployer-plugin/pull/226) Warn about remote artifacts left when the build has no workspace (#203)
@@ -76,7 +79,16 @@ Highlights:
 
 <details>
 <!-- open -->
-<summary><b>All 14 in review</b></summary>
+<summary><b>All 17 in review</b></summary>
+
+**chaoss/grimoirelab-perceval**
+- [#931](https://github.com/chaoss/grimoirelab-perceval/pull/931) Add type hints to the backend module
+
+**chaoss/grimoirelab-core**
+- [#233](https://github.com/chaoss/grimoirelab-core/pull/233) Start child processes with 'spawn'
+
+**precice/precice**
+- [#2646](https://github.com/precice/precice/pull/2646) Parse configuration values independently of the system locale
 
 **apache/hudi-rs**
 - [#1745](https://github.com/apache/hudi-rs/pull/1745) fix(core): honor the custom delete marker in copy-on-write upserts
